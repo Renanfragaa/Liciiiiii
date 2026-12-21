@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Alicia - Diário Musical Vintage</title>
+
+  <!-- Fontes Clássicas (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --parchment-light: #f4ead5;
+      --parchment-dark: #e6d5b8;
+      --parchment-card: #fcf6e8;
+      --burgundy: #6e1f2d;
+      --burgundy-light: #8f2d3f;
+      --burgundy-dark: #4a121c;
+      --ink: #382a23;
+      --ink-soft: #5c493e;
+      --gold: #c5a059;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      background-color: var(--parchment-light);
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(255, 250, 240, 0.9) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 80%, rgba(211, 188, 148, 0.45) 0%, transparent 60%);
+      overflow-x: hidden;
+    }
+
+    .font-script { font-family: 'Pinyon Script', cursive; }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .font-serif-body { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    /* Cartão de pergaminho vintage com borda dupla apenas em CSS */
+    .parchment-card {
+      background: linear-gradient(160deg, #fdf8ed 0%, #f3e6cc 100%);
+      border: 1.5px solid #c9ad78;
+      box-shadow:
+        0 16px 38px rgba(56, 42, 35, 0.13),
+        0 2px 6px rgba(197, 160, 89, 0.18),
+        inset 0 0 42px rgba(197, 160, 89, 0.12);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .parchment-card::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(197, 160, 89, 0.5);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    /* Controle de estágios: apenas um visível por vez */
+    .stage {
+      display: none;
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    .stage.active {
+      display: flex;
+      flex-direction: column;
+      animation: fadeInStage 0.5s ease forwards;
+    }
+
+    @keyframes fadeInStage {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== ESTÁGIO 1: ENVELOPE VAZIO ========== */
+    .envelope-wrapper {
+      position: relative;
+      width: min(320px, 88vw);
+      height: 204px;
+      margin: 0 auto;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #e7d4b3, #d7be92);
+      border-radius: 8px;
+      border: 1px solid #c0a376;
+      box-shadow: 0 22px 46px rgba(56, 42, 35, 0.2), 0 4px 12px rgba(197, 160, 89, 0.16);
+      z-index: 1;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #f2e4c7 0%, #dfc79e 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 8px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ecdab9 0%, #d8c094 100%);
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(56, 42, 35, 0.14));
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #a2374b 0%, #6e1f2d 55%, #4a121c 100%);
+      border: 2px solid #591622;
+      box-shadow:
+        0 8px 18px rgba(56, 18, 26, 0.42),
+        inset 0 2px 5px rgba(255, 220, 225, 0.38),
+        inset 0 -3px 6px rgba(30, 5, 10, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      cursor: pointer;
+      color: #f4ebd8;
+      transition: transform 0.25s ease, opacity 0.35s ease;
+    }
+
+    .wax-seal-btn:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    .envelope-wrapper.opened .wax-seal-btn {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    @keyframes envelopeFadeDown {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(48px) scale(0.95); }
+    }
+
+    .envelope-wrapper.fading-out {
+      animation: envelopeFadeDown 0.55s ease forwards;
+      pointer-events: none;
+    }
+
+    /* ========== ESTÁGIO 2: FELIZ ANIVERSÁRIO ========== */
+    @keyframes birthdayRiseFromEnvelope {
+      0% { transform: translateY(150px) scale(0.48); opacity: 0; }
+      22% { opacity: 1; }
+      65% { transform: translateY(-16px) scale(1.02); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes btnRevealUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .birthday-rise {
+      animation: birthdayRiseFromEnvelope 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .enter-diary-reveal {
+      opacity: 0;
+      animation: btnRevealUp 0.55s ease 0.72s forwards;
+    }
+
+    .gentle-float {
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 20px;
+      animation: floatFade 2.4s ease-out forwards;
+    }
+
+    @keyframes floatFade {
+      0% { transform: translate(0, 0) scale(0.7) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    }
+
+    /* ========== ESTÁGIO 3: ABAS DO DIÁRIO ========== */
+    .nav-tab-btn {
+      padding: 10px 22px;
+      border-radius: 9999px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      background: rgba(252, 246, 232, 0.85);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .nav-tab-btn:hover {
+      background: #fcf6e8;
+      color: var(--burgundy);
+      border-color: var(--burgundy);
+    }
+
+    .nav-tab-btn.active {
+      background: var(--burgundy);
+      color: #f4ebd8;
+      border-color: var(--burgundy-dark);
+      box-shadow: 0 6px 14px rgba(110, 31, 45, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeInStage 0.35s ease forwards;
+    }
+
+    /* ========== VITROLA VINTAGE ========== */
+    .turntable-wood {
+      background: linear-gradient(135deg, #5c3a28 0%, #3d2417 50%, #4e2f1e 100%);
+      border: 3px solid #2b180e;
+      box-shadow: 0 14px 28px rgba(40, 24, 14, 0.35), inset 0 2px 3px rgba(255, 220, 180, 0.2);
+      border-radius: 12px;
+    }
+
+    .vinyl-platter {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: #1a1716;
+      border: 4px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-record {
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle at center, #181515 0px, #181515 3px, #262221 4px, #181515 5px);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinRecord 6s linear infinite paused;
+    }
+
+    .vinyl-record.spinning {
+      animation-play-state: running;
+    }
+
+    @keyframes spinRecord {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #8f2d3f 0%, #6e1f2d 100%);
+      border: 2px solid #e6d5b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #f4ebd8;
+      z-index: 2;
+    }
+
+    .vinyl-spindle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e6d5b8;
+      border: 1px solid #382a23;
+      position: absolute;
+      z-index: 3;
+    }
+
+    .tonearm-assembly {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 10px;
+      height: 132px;
+      background: linear-gradient(90deg, #b89852, #e5c982, #9e7d3c);
+      border-radius: 5px;
+      transform-origin: top center;
+      transform: rotate(-28deg);
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      box-shadow: 2px 4px 8px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .tonearm-assembly.playing {
+      transform: rotate(24deg);
+    }
+
+    .tonearm-pivot {
+      position: absolute;
+      top: -12px;
+      left: -13px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d6b66f, #7a5c24);
+      border: 2px solid #2b180e;
+    }
+
+    .tonearm-head {
+      position: absolute;
+      bottom: -14px;
+      left: -6px;
+      width: 22px;
+      height: 26px;
+      background: #2b1f1a;
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      transform: rotate(-18deg);
+    }
+
+    .track-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid #d4bc94;
+      background: rgba(251, 245, 230, 0.85);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .track-item:hover {
+      background: #f2e2c4;
+      border-color: var(--gold);
+    }
+
+    .track-item.active {
+      background: #f2e2c4;
+      border-color: var(--burgundy);
+      box-shadow: 0 4px 12px rgba(110, 31, 45, 0.12);
+    }
+
+    /* ========== CARTA ========== */
+    .letter-paper {
+      background-color: #fbf5e6;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 33px,
+        rgba(110, 31, 45, 0.09) 33px,
+        rgba(110, 31, 45, 0.09) 34px
+      );
+      line-height: 34px;
+      position: relative;
+    }
+
+    .cursor-blink::after {
+      content: '|';
+      color: var(--burgundy);
+      animation: blink 0.9s infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ========== SELOS DE CERA ========== */
+    .mini-seal {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #9b3346 0%, #6e1f2d 65%, #4a121c 100%);
+      color: #f4ebd8;
+      border: 2px solid #521420;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(74, 18, 28, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.32);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      position: relative;
+    }
+
+    .mini-seal::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(244, 235, 216, 0.4);
+      pointer-events: none;
+    }
+
+    .mini-seal:hover {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .mini-seal.opened {
+      border-color: var(--gold);
+      transform: scale(1.04);
+      box-shadow:
+        0 0 0 4px rgba(197, 160, 89, 0.38),
+        0 8px 20px rgba(197, 160, 89, 0.45),
+        inset 0 2px 5px rgba(255, 240, 200, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== ESTÁGIO 1: ENVELOPE SELADO ========== -->
+  <section id="stage-envelope" class="stage active items-center justify-center px-4 py-10 gap-8">
+    <div class="text-center">
+      <p class="uppercase tracking-[0.26em] text-[11px] sm:text-xs font-semibold text-[#6e1f2d] mb-2">
+        Uma edição especial de colecionador
+      </p>
+      <h1 class="font-script text-5xl sm:text-6xl text-[#4a121c] leading-tight">
+        Para Alicia
+      </h1>
+      <p class="italic text-lg text-[#5c493e] mt-1">
+        Com notas de jazz, flores secas e carinho
+      </p>
+    </div>
+
+    <div class="envelope-wrapper" id="envelope-wrapper">
+      <div class="envelope-back"></div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+
+      <!-- Selo com apenas a letra A centralizada -->
+      <button type="button" class="wax-seal-btn" id="btn-open-envelope" aria-label="Abrir envelope">
+        <span class="font-display text-2xl font-bold leading-none">A</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ========== ESTÁGIO 2: FELIZ ANIVERSÁRIO ========== -->
+  <section id="stage-birthday" class="stage items-center justify-center px-4 py-10 gap-8">
+    <div id="birthday-card" class="parchment-card w-full max-w-lg p-8 sm:p-10 text-center">
+      <div class="text-5xl sm:text-6xl mb-3 gentle-float">🎂</div>
+      <p class="uppercase tracking-[0.28em] text-[11px] font-semibold text-[#6e1f2d]">
+        Um dia especial
+      </p>
+      <h2 class="font-script text-5xl sm:text-6xl text-[#4a121c] leading-tight mt-2">
+        Feliz Aniversário, Alicia!
+      </h2>
+      <p class="italic text-lg sm:text-xl text-[#5c493e] mt-3 max-w-md mx-auto">
+        Que o seu novo ano seja doce, leve e cheio de melodias bonitas ✨
+      </p>
+      <div class="mt-6 flex justify-center gap-4 text-xl text-[#c5a059]">
+        <span class="gentle-float" style="animation-delay: 0s;">♪</span>
+        <span class="gentle-float" style="animation-delay: 0.3s;">✳</span>
+        <span class="gentle-float" style="animation-delay: 0.6s;">✦</span>
+        <span class="gentle-float" style="animation-delay: 0.9s;">♫</span>
+      </div>
+    </div>
+
+    <button type="button" id="btn-enter-diary"
+      class="px-8 py-3 rounded-full bg-[#6e1f2d] hover:bg-[#4a121c] text-[#f4ebd8] font-display text-sm sm:text-base tracking-wide shadow-lg border border-[#c5a059]/60 transition active:scale-95 cursor-pointer">
+      Entrar no diário →
+    </button>
+  </section>
+
+  <!-- ========== ESTÁGIO 3: DIÁRIO PRINCIPAL ========== -->
+  <section id="stage-diary" class="stage px-4 sm:px-6 pt-6 pb-16">
+    <!-- Barra Superior -->
+    <div class="w-full max-w-4xl mx-auto flex justify-between items-center mb-4">
+      <button type="button" id="btn-back-envelope"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#c8b08a] bg-[#fcf6e8]/90 hover:bg-[#fcf6e8] text-[#5c493e] text-xs sm:text-sm transition shadow-sm cursor-pointer">
+        <span>←</span> <span>Voltar ao envelope</span>
+      </button>
+      <span class="text-xs uppercase tracking-[0.2em] text-[#6e1f2d] font-semibold">Para Alicia</span>
+    </div>
+
+    <!-- Cabeçalho -->
+    <header class="max-w-3xl mx-auto text-center pt-2 pb-6">
+      <h1 class="font-script text-5xl sm:text-6xl text-[#4a121c] leading-none">
+        Para Alicia
+      </h1>
+      <p class="italic text-base sm:text-lg text-[#5c493e] mt-1">
+        Diário musical vintage • inspirado no universo de Laufey
+      </p>
+    </header>
+
+    <!-- Navegação das 3 Abas -->
+    <nav class="max-w-xl mx-auto mb-8 flex flex-wrap justify-center gap-2.5 sm:gap-3" aria-label="Abas do Diário">
+      <button type="button" class="nav-tab-btn active" data-tab="vitrola">
+        <span>♪</span> <span>Músicas</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="carta">
+        <span>✉</span> <span>Carta</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="selos">
+        <span>✿</span> <span>Selos</span>
+      </button>
+    </nav>
+
+    <main class="max-w-4xl w-full mx-auto flex-1">
+
+      <!-- ABA 1: VITROLA / MÚSICAS -->
+      <div id="tab-vitrola" class="tab-panel active">
+        <div class="parchment-card p-6 sm:p-10">
+          <div class="text-center mb-8">
+            <span class="uppercase tracking-[0.25em] text-[11px] text-[#6e1f2d] font-semibold">Lado A • Trilha Sonora</span>
+            <h2 class="font-display text-2xl sm:text-3xl text-[#382a23] mt-1">Vitrola Nostálgica</h2>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-center md:items-start justify-center gap-8 sm:gap-10">
+            <!-- Toca-Discos -->
+            <div class="flex flex-col items-center gap-4 shrink-0 w-full max-w-[280px]">
+              <div class="turntable-wood p-6 relative w-[275px] h-[265px] flex items-center justify-center">
+                <div class="vinyl-platter">
+                  <div class="vinyl-record" id="vinyl-record">
+                    <div class="vinyl-label">
+                      <span class="text-[8px] uppercase tracking-widest opacity-85">Side A</span>
+                      <span class="font-script text-lg leading-tight">Alicia</span>
+                      <span class="text-[7px] uppercase tracking-wider opacity-75">33⅓ RPM</span>
+                    </div>
+                    <div class="vinyl-spindle"></div>
+                  </div>
+                </div>
+                <div class="tonearm-assembly" id="tonearm">
+                  <div class="tonearm-pivot"></div>
+                  <div class="tonearm-head"></div>
+                </div>
+              </div>
+
+              <!-- Controles de Reprodução -->
+              <div class="w-full bg-[#fbf5e6]/90 border border-[#dfd0b4] rounded-lg p-4 space-y-3 shadow-sm">
+                <p id="now-playing-title" class="font-display text-sm font-semibold text-center text-[#4a121c] truncate">
+                  1. Let You Break My Heart Again
+                </p>
+
+                <div class="flex items-center justify-center gap-3">
+                  <button type="button" id="btn-prev-track" title="Faixa anterior"
+                    class="w-9 h-9 rounded-full border border-[#c5a059] bg-[#fcf6e8] hover:bg-[#f2e2c4] text-[#4a121c] flex items-center justify-center transition cursor-pointer">
+                    ⏮
+                  </button>
+                  <button type="button" id="btn-play-pause"
+                    class="px-5 py-2 rounded-full bg-[#6e1f2d] hover:bg-[#4a121c] text-[#f4ebd8] text-xs uppercase tracking-widest font-semibold shadow-md transition cursor-pointer">
+                    ▶ Tocar
+                  </button>
+                  <button type="button" id="btn-next-track" title="Próxima faixa"
+                    class="w-9 h-9 rounded-full border border-[#c5a059] bg-[#fcf6e8] hover:bg-[#f2e2c4] text-[#4a121c] flex items-center justify-center transition cursor-pointer">
+                    ⏭
+                  </button>
+                </div>
+
+                <!-- Barra de Progresso e Tempo -->
+                <div class="space-y-1">
+                  <div id="progress-container" class="w-full h-2 bg-[#dfd0b4] rounded-full overflow-hidden cursor-pointer">
+                    <div id="progress-bar" class="h-full bg-[#6e1f2d] w-0 transition-all duration-150"></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] font-semibold text-[#5c493e]">
+                    <span id="time-current">0:00</span>
+                    <span id="time-duration">0:00</span>
+                  </div>
+                </div>
+
+                <p id="audio-status" class="text-[11px] italic text-center text-[#6c5a4e] min-h-[16px]"></p>
+              </div>
+            </div>
+
+            <!-- Lista de 4 Faixas + Botão de Backup -->
+            <div class="w-full max-w-md space-y-3">
+              <div id="track-list" class="space-y-3">
+                <button type="button" class="track-item active flex items-center justify-between" data-index="0">
+                  <div>
+                    <p class="font-display font-semibold text-base text-[#382a23]">1. Let You Break My Heart Again</p>
+                    <p class="text-xs italic text-[#6c5a4e] track-sub">Valsa dramática &amp; harmonia vintage</p>
+                  </div>
+                  <span class="text-[#6e1f2d] text-lg ml-3">♪</span>
+                </button>
+
+                <button type="button" class="track-item flex items-center justify-between" data-index="1">
+                  <div>
+                    <p class="font-display font-semibold text-base text-[#382a23]">2. From the Start</p>
+                    <p class="text-xs italic text-[#6c5a4e] track-sub">Bossa nova leve &amp; acordes ensolarados</p>
+                  </div>
+                  <span class="text-[#6e1f2d] text-lg ml-3">♪</span>
+                </button>
+
+                <button type="button" class="track-item flex items-center justify-between" data-index="2">
+                  <div>
+                    <p class="font-display font-semibold text-base text-[#382a23]">3. A Night to Remember</p>
+                    <p class="text-xs italic text-[#6c5a4e] track-sub">Jazz elegante &amp; atmosfera cinematográfica</p>
+                  </div>
+                  <span class="text-[#6e1f2d] text-lg ml-3">♪</span>
+                </button>
+
+                <button type="button" class="track-item flex items-center justify-between" data-index="3">
+                  <div>
+                    <p class="font-display font-semibold text-base text-[#382a23]">4. Lover Girl</p>
+                    <p class="text-xs italic text-[#6c5a4e] track-sub">Sétimas românticas &amp; clima sonhador</p>
+                  </div>
+                  <span class="text-[#6e1f2d] text-lg ml-3">♪</span>
+                </button>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <input type="file" id="audio-file-input" accept="audio/*" class="hidden" />
+                <label for="audio-file-input"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#c5a059] bg-[#fcf6e8] hover:bg-[#f2e2c4] text-[#4a121c] text-xs font-semibold cursor-pointer transition shadow-sm">
+                  + Escolher áudio
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: CARTA -->
+      <div id="tab-carta" class="tab-panel">
+        <div class="parchment-card p-6 sm:p-10">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="uppercase tracking-[0.25em] text-[11px] text-[#6e1f2d] font-semibold">Correspondência</span>
+              <h2 class="font-display text-2xl sm:text-3xl text-[#382a23] mt-1">Uma Carta em Papel Antigo</h2>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-rewrite-letter"
+                class="text-xs px-3.5 py-1.5 rounded border border-[#c5a059] bg-[#fbf5e6] hover:bg-[#f2e2c4] text-[#4a3930] transition cursor-pointer">
+                ↻ Reescrever
+              </button>
+              <button type="button" id="btn-show-full-letter"
+                class="text-xs px-3.5 py-1.5 rounded border border-[#6e1f2d] bg-[#6e1f2d] text-[#f4ebd8] hover:bg-[#4a121c] transition cursor-pointer">
+                Mostrar tudo
+              </button>
+            </div>
+          </div>
+
+          <div class="letter-paper border border-[#d9c4a3] rounded-md p-6 sm:p-9 shadow-inner min-h-[260px]">
+            <div id="letter-text" class="text-lg sm:text-xl text-[#4a121c] whitespace-pre-wrap font-serif-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 3: SELOS DE CERA -->
+      <div id="tab-selos" class="tab-panel">
+        <div class="parchment-card p-6 sm:p-10 text-center">
+          <span class="uppercase tracking-[0.25em] text-[11px] text-[#6e1f2d] font-semibold">Pequenos Detalhes</span>
+          <h2 class="font-display text-2xl sm:text-3xl text-[#382a23] mt-1 mb-2">Jardim de Selos de Cera</h2>
+          <p class="italic text-base text-[#5c493e] mb-8">Toque em cada selo para revelar um trecho inspirado nas 4 músicas</p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 max-w-xl mx-auto mb-8">
+            <div class="flex flex-col items-center">
+              <button type="button" class="mini-seal mb-2.5" data-seal="0" aria-label="Selo I - Let You Break My Heart Again">
+                <span class="font-display text-2xl pointer-events-none">♪</span>
+              </button>
+              <span class="text-xs uppercase tracking-widest text-[#6e1f2d] font-semibold">Selo I</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <button type="button" class="mini-seal mb-2.5" data-seal="1" aria-label="Selo II - From the Start">
+                <span class="font-display text-2xl pointer-events-none">✦</span>
+              </button>
+              <span class="text-xs uppercase tracking-widest text-[#6e1f2d] font-semibold">Selo II</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <button type="button" class="mini-seal mb-2.5" data-seal="2" aria-label="Selo III - A Night to Remember">
+                <span class="font-display text-2xl pointer-events-none">☽</span>
+              </button>
+              <span class="text-xs uppercase tracking-widest text-[#6e1f2d] font-semibold">Selo III</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <button type="button" class="mini-seal mb-2.5" data-seal="3" aria-label="Selo IV - Lover Girl">
+                <span class="font-display text-2xl pointer-events-none">♡</span>
+              </button>
+              <span class="text-xs uppercase tracking-widest text-[#6e1f2d] font-semibold">Selo IV</span>
+            </div>
+          </div>
+
+          <div class="relative max-w-xl mx-auto bg-[#fbf5e6] border border-[#c5a059] rounded-md p-6 min-h-[154px] flex flex-col items-center justify-center shadow-inner">
+            <span id="seal-label" class="text-[10px] uppercase tracking-[0.25em] text-[#6e1f2d] mb-2">♪ Nota do Selo ♪</span>
+            <p id="seal-quote" class="italic text-xl text-[#4a121c] leading-relaxed">
+              “Toque em qualquer um dos selos acima para abrir a nota…”
+            </p>
+            <p id="seal-song" class="mt-3 font-display text-sm italic text-[#6e1f2d] font-semibold hidden"></p>
+            <button type="button" id="btn-translate-seal"
+              class="hidden mt-4 px-4 py-1.5 rounded-full border border-[#c5a059] bg-[#fcf6e8] hover:bg-[#f2e2c4] text-[#4a121c] text-xs font-semibold tracking-wide transition cursor-pointer relative z-10">
+              Traduzir
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="mt-12 border-t border-[#d4bc94] pt-6 text-center max-w-4xl w-full mx-auto">
+      <p class="font-script text-3xl text-[#6e1f2d]">Feito com carinho para Alicia</p>
+      <p class="text-[11px] uppercase tracking-[0.25em] text-[#5c493e] mt-1">
+        Edição Vintage • Papel, Jazz &amp; Flores Secas
+      </p>
+    </footer>
+  </section>
+
+  <!-- Elemento de áudio principal -->
+  <audio id="audio-player" preload="metadata"></audio>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= DADOS ================= */
+      var TRACKS = [
+        { title: '1. Let You Break My Heart Again', src: 'let-you-break-my-heart-again.mp3', defaultSub: 'Valsa dramática & harmonia vintage' },
+        { title: '2. From the Start', src: 'from-the-start.mp3', defaultSub: 'Bossa nova leve & acordes ensolarados' },
+        { title: '3. A Night to Remember', src: 'a-night-to-remember.mp3', defaultSub: 'Jazz elegante & atmosfera cinematográfica' },
+        { title: '4. Lover Girl', src: 'lover-girl.mp3', defaultSub: 'Sétimas românticas & clima sonhador' }
+      ];
+
+      var LETTER_CONTENT =
+        'Oi, Lice! Já faz mais de dois anos que a gente se conhece — tudo bem que não seja pessoalmente, mas sinto que somos grandes amigos. Queria te desejar um feliz aniversário! Sempre que posso, entro no Grow para relembrar a época em que te conheci. Espero que você tenha um dia incrível. Feliz aniversário, best! ✨🫶\n\nass: rwnan';
+
+      var SEALS = [
+        {
+          label: 'Selo I',
+          quoteEn: '“Even knowing that loving in silence can hurt, the heart still chooses to let longing in once more.”',
+          quotePt: '“Mesmo sabendo que amar em silêncio às vezes dói, o coração ainda escolhe deixar a saudade entrar mais uma vez.”',
+          song: 'Let You Break My Heart Again'
+        },
+        {
+          label: 'Selo II',
+          quoteEn: '“In the awkward silence between us, there lies the secret of a feeling that was there right from the start.”',
+          quotePt: '“No silêncio sem jeito entre nós dois, fica o segredo de um sentimento que esteve ali desde o começo.”',
+          song: 'From the Start'
+        },
+        {
+          label: 'Selo III',
+          quoteEn: '“There are nights that time can never erase — every laugh and every moment feels like a scene from an old film.”',
+          quotePt: '“Há noites que o tempo não consegue apagar — cada riso e cada instante parecem cena de um filme antigo.”',
+          song: 'A Night to Remember'
+        },
+        {
+          label: 'Selo IV',
+          quoteEn: '“It is easy to get lost in a dreaming heart when every little detail makes you fall in love all over again.”',
+          quotePt: '“É fácil se perder num coração sonhador quando cada pequeno detalhe faz a gente se apaixonar de novo.”',
+          song: 'Lover Girl'
+        }
+      ];
+
+      /* ================= ESTADO ================= */
+      var currentTrackIndex = 0;
+      var isPlaying = false;
+      var customTrackUrls = {};
+      var typewriterTimer = null;
+      var letterInitialized = false;
+      var activeSealIndex = -1;
+      var isSealTranslated = false;
+
+      /* ================= REFERÊNCIAS DO DOM ================= */
+      var stageEnvelope = document.getElementById('stage-envelope');
+      var stageBirthday = document.getElementById('stage-birthday');
+      var stageDiary = document.getElementById('stage-diary');
+
+      var envelopeWrapper = document.getElementById('envelope-wrapper');
+      var birthdayCard = document.getElementById('birthday-card');
+      var btnOpenEnvelope = document.getElementById('btn-open-envelope');
+      var btnEnterDiary = document.getElementById('btn-enter-diary');
+      var btnBackEnvelope = document.getElementById('btn-back-envelope');
+
+      var audioEl = document.getElementById('audio-player');
+      var vinylRecord = document.getElementById('vinyl-record');
+      var tonearm = document.getElementById('tonearm');
+      var nowPlayingTitle = document.getElementById('now-playing-title');
+      var btnPlayPause = document.getElementById('btn-play-pause');
+      var btnPrevTrack = document.getElementById('btn-prev-track');
+      var btnNextTrack = document.getElementById('btn-next-track');
+      var progressContainer = document.getElementById('progress-container');
+      var progressBar = document.getElementById('progress-bar');
+      var timeCurrent = document.getElementById('time-current');
+      var timeDuration = document.getElementById('time-duration');
+      var audioStatus = document.getElementById('audio-status');
+      var trackItems = document.querySelectorAll('.track-item');
+      var audioFileInput = document.getElementById('audio-file-input');
+
+      var letterTextEl = document.getElementById('letter-text');
+      var btnRewriteLetter = document.getElementById('btn-rewrite-letter');
+      var btnShowFullLetter = document.getElementById('btn-show-full-letter');
+
+      var sealButtons = document.querySelectorAll('.mini-seal');
+      var sealLabelEl = document.getElementById('seal-label');
+      var sealQuoteEl = document.getElementById('seal-quote');
+      var sealSongEl = document.getElementById('seal-song');
+      var btnTranslateSeal = document.getElementById('btn-translate-seal');
+
+      /* ================= PARTÍCULAS ================= */
+      function spawnSparkles(x, y, count) {
+        var symbols = ['♪', '♫', '✿', '✦', '♡', '✨'];
+        var colors = ['#6e1f2d', '#c5a059', '#8f2d3f', '#a67c52'];
+        var total = count || 12;
+        for (var i = 0; i < total; i++) {
+          var p = document.createElement('span');
+          p.className = 'sparkle-particle';
+          p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+          p.style.left = x + 'px';
+          p.style.top = y + 'px';
+          p.style.color = colors[Math.floor(Math.random() * colors.length)];
+          p.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px');
+          p.style.setProperty('--dy', (-Math.random() * 150 - 30) + 'px');
+          p.style.setProperty('--rot', (Math.random() * 90 - 45) + 'deg');
+          document.body.appendChild(p);
+          setTimeout((function (el) {
+            return function () {
+              if (el.parentNode) el.parentNode.removeChild(el);
+            };
+          })(p), 2400);
+        }
+      }
+
+      /* ================= TRANSIÇÃO DE ESTÁGIOS ================= */
+      function showStage(stageEl) {
+        stageEnvelope.classList.remove('active');
+        stageBirthday.classList.remove('active');
+        stageDiary.classList.remove('active');
+        stageEl.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      btnOpenEnvelope.addEventListener('click', function () {
+        if (envelopeWrapper.classList.contains('opened')) return;
+        envelopeWrapper.classList.add('opened');
+        var rect = btnOpenEnvelope.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+
+        setTimeout(function () {
+          envelopeWrapper.classList.add('fading-out');
+        }, 300);
+
+        setTimeout(function () {
+          birthdayCard.classList.remove('birthday-rise');
+          btnEnterDiary.classList.remove('enter-diary-reveal');
+          void birthdayCard.offsetWidth;
+          birthdayCard.classList.add('birthday-rise');
+          btnEnterDiary.classList.add('enter-diary-reveal');
+
+          showStage(stageBirthday);
+          var cx = window.innerWidth / 2;
+          var cy = window.innerHeight * 0.42;
+          spawnSparkles(cx, cy, 14);
+          setTimeout(function () { spawnSparkles(cx - 80, cy + 20, 8); }, 320);
+          setTimeout(function () { spawnSparkles(cx + 80, cy + 20, 8); }, 640);
+        }, 420);
+      });
+
+      btnEnterDiary.addEventListener('click', function () {
+        showStage(stageDiary);
+        switchTab('vitrola');
+      });
+
+      btnBackEnvelope.addEventListener('click', function () {
+        pauseAudio();
+        envelopeWrapper.classList.remove('opened', 'fading-out');
+        birthdayCard.classList.remove('birthday-rise');
+        btnEnterDiary.classList.remove('enter-diary-reveal');
+        showStage(stageEnvelope);
+      });
+
+      /* ================= ABAS DO DIÁRIO ================= */
+      function switchTab(tabName) {
+        document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+        if (tabName === 'carta' && !letterInitialized) {
+          startTypewriter();
+        }
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      /* ================= INDEXEDDB (BACKUP LOCAL) ================= */
+      var DB_NAME = 'AliciaDiarioAudioDB';
+      var STORE_NAME = 'tracks';
+
+      function openDB(callback) {
+        if (!window.indexedDB) return;
+        try {
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = function (e) {
+            callback(e.target.result);
+          };
+        } catch (err) {}
+      }
+
+      function saveTrackToDB(index, file) {
+        openDB(function (db) {
+          try {
+            var tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put({ name: file.name, blob: file }, 'track_' + index);
+          } catch (err) {}
+        });
+      }
+
+      function loadSavedTracksFromDB() {
+        openDB(function (db) {
+          try {
+            var tx = db.transaction(STORE_NAME, 'readonly');
+            var store = tx.objectStore(STORE_NAME);
+            TRACKS.forEach(function (track, idx) {
+              var req = store.get('track_' + idx);
+              req.onsuccess = function () {
+                var result = req.result;
+                if (result && result.blob) {
+                  customTrackUrls[idx] = URL.createObjectURL(result.blob);
+                  var item = trackItems[idx];
+                  if (item) {
+                    var sub = item.querySelector('.track-sub');
+                    if (sub) sub.textContent = 'Áudio salvo: ' + result.name.replace(/\.[^/.]+$/, '');
+                  }
+                }
+              };
+            });
+          } catch (err) {}
+        });
+      }
+
+      /* ================= VITROLA (AUDIO PLAYER) ================= */
+      function formatTime(sec) {
+        if (!sec || isNaN(sec) || !isFinite(sec)) return '0:00';
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function updatePlayerUI(playing) {
+        isPlaying = playing;
+        vinylRecord.classList.toggle('spinning', playing);
+        tonearm.classList.toggle('playing', playing);
+        btnPlayPause.textContent = playing ? '❚❚ Pausar' : '▶ Tocar';
+      }
+
+      function getTrackSource(index) {
+        return customTrackUrls[index] || TRACKS[index].src;
+      }
+
+      function selectAndPlayTrack(index, shouldPlay) {
+        currentTrackIndex = index;
+        var track = TRACKS[index];
+
+        trackItems.forEach(function (btn, i) {
+          btn.classList.toggle('active', i === index);
+        });
+
+        nowPlayingTitle.textContent = track.title;
+        audioStatus.textContent = '';
+
+        // Sempre reinicia a faixa do início (0:00)
+        audioEl.pause();
+        audioEl.src = getTrackSource(index);
+        try {
+          audioEl.currentTime = 0;
+        } catch (e) {}
+        progressBar.style.width = '0%';
+        timeCurrent.textContent = '0:00';
+        timeDuration.textContent = '0:00';
+
+        if (shouldPlay) {
+          var playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(function () {
+              updatePlayerUI(true);
+            }).catch(function () {
+              updatePlayerUI(false);
+              audioStatus.textContent = 'Não foi possível iniciar o áudio automaticamente.';
+            });
+          } else {
+            updatePlayerUI(true);
+          }
+        } else {
+          updatePlayerUI(false);
+        }
+      }
+
+      function pauseAudio() {
+        audioEl.pause();
+        updatePlayerUI(false);
+      }
+
+      btnPlayPause.addEventListener('click', function () {
+        if (isPlaying) {
+          pauseAudio();
+        } else {
+          if (!audioEl.src) {
+            selectAndPlayTrack(currentTrackIndex, true);
+          } else {
+            var playPromise = audioEl.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+              playPromise.then(function () {
+                updatePlayerUI(true);
+                audioStatus.textContent = '';
+              }).catch(function () {
+                updatePlayerUI(false);
+                audioStatus.textContent = 'Áudio indisponível.';
+              });
+            }
+          }
+        }
+      });
+
+      btnPrevTrack.addEventListener('click', function () {
+        var prev = (currentTrackIndex - 1 + TRACKS.length) % TRACKS.length;
+        selectAndPlayTrack(prev, true);
+      });
+
+      btnNextTrack.addEventListener('click', function () {
+        var next = (currentTrackIndex + 1) % TRACKS.length;
+        selectAndPlayTrack(next, true);
+      });
+
+      trackItems.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-index'), 10);
+          selectAndPlayTrack(idx, true);
+        });
+      });
+
+      audioEl.addEventListener('loadedmetadata', function () {
+        timeDuration.textContent = formatTime(audioEl.duration);
+      });
+
+      audioEl.addEventListener('timeupdate', function () {
+        if (audioEl.duration) {
+          var pct = (audioEl.currentTime / audioEl.duration) * 100;
+          progressBar.style.width = pct + '%';
+          timeCurrent.textContent = formatTime(audioEl.currentTime);
+        }
+      });
+
+      audioEl.addEventListener('ended', function () {
+        var next = (currentTrackIndex + 1) % TRACKS.length;
+        selectAndPlayTrack(next, true);
+      });
+
+      audioEl.addEventListener('error', function () {
+        updatePlayerUI(false);
+        audioStatus.textContent = 'Use "+ Escolher áudio" para carregar esta faixa.';
+      });
+
+      progressContainer.addEventListener('click', function (e) {
+        if (!audioEl.duration) return;
+        var rect = progressContainer.getBoundingClientRect();
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        audioEl.currentTime = ratio * audioEl.duration;
+      });
+
+      if (audioFileInput) {
+        audioFileInput.addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (customTrackUrls[currentTrackIndex]) {
+            URL.revokeObjectURL(customTrackUrls[currentTrackIndex]);
+          }
+          customTrackUrls[currentTrackIndex] = URL.createObjectURL(file);
+          saveTrackToDB(currentTrackIndex, file);
+
+          var item = trackItems[currentTrackIndex];
+          if (item) {
+            var sub = item.querySelector('.track-sub');
+            if (sub) sub.textContent = 'Áudio salvo: ' + file.name.replace(/\.[^/.]+$/, '');
+          }
+          selectAndPlayTrack(currentTrackIndex, true);
+          e.target.value = '';
+        });
+      }
+
+      /* ================= CARTA (TYPEWRITER) ================= */
+      function clearTypewriter() {
+        if (typewriterTimer !== null) {
+          clearInterval(typewriterTimer);
+          typewriterTimer = null;
+        }
+      }
+
+      function startTypewriter() {
+        clearTypewriter();
+        letterInitialized = true;
+        letterTextEl.textContent = '';
+        letterTextEl.classList.add('cursor-blink');
+        var i = 0;
+        typewriterTimer = setInterval(function () {
+          if (i < LETTER_CONTENT.length) {
+            letterTextEl.textContent += LETTER_CONTENT.charAt(i);
+            i++;
+          } else {
+            clearTypewriter();
+            letterTextEl.classList.remove('cursor-blink');
+          }
+        }, 24);
+      }
+
+      function showFullLetter() {
+        clearTypewriter();
+        letterInitialized = true;
+        letterTextEl.classList.remove('cursor-blink');
+        letterTextEl.textContent = LETTER_CONTENT;
+      }
+
+      btnRewriteLetter.addEventListener('click', startTypewriter);
+      btnShowFullLetter.addEventListener('click', showFullLetter);
+
+      /* ================= SELOS DE CERA ================= */
+      sealButtons.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          var idx = parseInt(btn.getAttribute('data-seal'), 10);
+          var seal = SEALS[idx];
+          if (!seal) return;
+
+          activeSealIndex = idx;
+          isSealTranslated = false;
+
+          btn.classList.add('opened');
+          var rect = btn.getBoundingClientRect();
+          spawnSparkles(
+            e.clientX || rect.left + rect.width / 2,
+            e.clientY || rect.top + rect.height / 2,
+            10
+          );
+
+          sealLabelEl.textContent = '♪ ' + seal.label + ' ♪';
+          sealQuoteEl.textContent = seal.quoteEn;
+          sealSongEl.textContent = seal.song;
+          sealSongEl.classList.remove('hidden');
+          btnTranslateSeal.textContent = 'Traduzir';
+          btnTranslateSeal.classList.remove('hidden');
+        });
+      });
+
+      btnTranslateSeal.addEventListener('click', function () {
+        if (activeSealIndex < 0) return;
+        var seal = SEALS[activeSealIndex];
+        isSealTranslated = !isSealTranslated;
+        sealQuoteEl.textContent = isSealTranslated ? seal.quotePt : seal.quoteEn;
+        btnTranslateSeal.textContent = isSealTranslated ? 'Ver em inglês' : 'Traduzir';
+      });
+
+      /* ================= INICIALIZAÇÃO ================= */
+      loadSavedTracksFromDB();
+    })();
+  </script>
+</body>
+</html>
